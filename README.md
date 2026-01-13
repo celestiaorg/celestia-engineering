@@ -73,22 +73,129 @@ Celestia/Cosmos SDK development workflows for Claude Code.
 
 ## Installation
 
-### Option 1: Clone to plugins directory
+### Quick Install (Recommended)
 
 ```bash
-git clone https://github.com/celestiaorg/celestia-engineering ~/.claude/plugins/celestia-engineering
+curl -sSL https://raw.githubusercontent.com/celestiaorg/celestia-engineering/main/install.sh | bash
 ```
 
-### Option 2: Manual copy
+Then restart Claude Code.
 
-Copy this directory to `~/.claude/plugins/celestia-engineering`
+### Manual Installation
+
+<details>
+<summary>Click to expand manual installation steps</summary>
+
+#### Step 1: Set up the marketplace
+
+Create the marketplace directory structure:
+
+```bash
+# Create marketplace directories
+mkdir -p ~/.claude/plugins/marketplaces/celestia-marketplace/plugins
+mkdir -p ~/.claude/plugins/marketplaces/celestia-marketplace/.claude-plugin
+
+# Clone the plugin
+git clone https://github.com/celestiaorg/celestia-engineering.git \
+  ~/.claude/plugins/marketplaces/celestia-marketplace/plugins/celestia-engineering
+
+# Create marketplace.json
+cat > ~/.claude/plugins/marketplaces/celestia-marketplace/.claude-plugin/marketplace.json << 'EOF'
+{
+  "name": "celestia-marketplace",
+  "owner": {
+    "name": "Celestia",
+    "url": "https://github.com/celestiaorg"
+  },
+  "metadata": {
+    "description": "Celestia development plugins for Claude Code",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "celestia-engineering",
+      "description": "Celestia/Cosmos SDK development workflows. 12 agents, 8 commands, 2 skills.",
+      "version": "2.0.0",
+      "author": { "name": "Celestia Team" },
+      "homepage": "https://github.com/celestiaorg/celestia-engineering",
+      "tags": ["celestia", "cosmos-sdk", "blockchain", "go", "ibc", "hyperlane"],
+      "source": "./plugins/celestia-engineering"
+    }
+  ]
+}
+EOF
+```
+
+### Step 2: Register the marketplace
+
+Add to `~/.claude/plugins/known_marketplaces.json`:
+
+```json
+{
+  "celestia-marketplace": {
+    "source": {
+      "source": "github",
+      "repo": "celestiaorg/celestia-engineering"
+    },
+    "installLocation": "/Users/YOUR_USERNAME/.claude/plugins/marketplaces/celestia-marketplace",
+    "lastUpdated": "2026-01-13T00:00:00.000Z"
+  }
+}
+```
+
+### Step 3: Create the cache
+
+```bash
+# Create cache directory
+mkdir -p ~/.claude/plugins/cache/celestia-marketplace/celestia-engineering/2.0.0
+
+# Copy plugin to cache
+cp -r ~/.claude/plugins/marketplaces/celestia-marketplace/plugins/celestia-engineering/* \
+  ~/.claude/plugins/cache/celestia-marketplace/celestia-engineering/2.0.0/
+cp -r ~/.claude/plugins/marketplaces/celestia-marketplace/plugins/celestia-engineering/.claude-plugin \
+  ~/.claude/plugins/cache/celestia-marketplace/celestia-engineering/2.0.0/
+```
+
+### Step 4: Register the plugin
+
+Add to `~/.claude/plugins/installed_plugins.json` under `"plugins"`:
+
+```json
+"celestia-engineering@celestia-marketplace": [
+  {
+    "scope": "user",
+    "installPath": "/Users/YOUR_USERNAME/.claude/plugins/cache/celestia-marketplace/celestia-engineering/2.0.0",
+    "version": "2.0.0",
+    "installedAt": "2026-01-13T00:00:00.000Z",
+    "lastUpdated": "2026-01-13T00:00:00.000Z"
+  }
+]
+```
+
+Add to `~/.claude/settings.json` under `"enabledPlugins"`:
+
+```json
+"celestia-engineering@celestia-marketplace": true
+```
+
+### Step 5: Restart Claude Code
+
+```bash
+# Exit and restart Claude Code
+exit
+claude
+```
 
 ### Verify installation
 
-Restart Claude Code and run:
+Run `/plugin` to see if `celestia-engineering@celestia-marketplace` is listed and enabled.
+
+Then try:
 ```
 /celestia-engineering:workflows:review --help
 ```
+
+</details>
 
 ## Usage
 
