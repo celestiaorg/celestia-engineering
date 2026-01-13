@@ -1,4 +1,4 @@
-# compound-engineering-celestia
+# celestia-engineering
 
 Celestia/Cosmos SDK development workflows for Claude Code.
 
@@ -6,11 +6,13 @@ Celestia/Cosmos SDK development workflows for Claude Code.
 
 | Type | Count | Description |
 |------|-------|-------------|
-| Agents | 4 | Specialized code reviewers |
-| Commands | 4 | Workflow orchestration |
-| Skills | 1 | Development patterns |
+| Agents | 12 | Specialized code reviewers |
+| Commands | 8 | Workflow orchestration |
+| Skills | 2 | Development patterns |
 
 ## Agents
+
+### Cosmos SDK Reviewers
 
 | Agent | Purpose |
 |-------|---------|
@@ -19,63 +21,122 @@ Celestia/Cosmos SDK development workflows for Claude Code.
 | `cosmos-security-auditor` | Security vulnerabilities, authorization, IBC safety |
 | `cosmos-test-reviewer` | Test coverage, test patterns, integration tests |
 
+### Cosmos Specialists
+
+| Agent | Purpose |
+|-------|---------|
+| `cosmos-ibc-expert` | IBC packet handling, channel lifecycle, cross-chain security |
+| `cosmos-state-machine-reviewer` | ABCI lifecycle, determinism, consensus safety |
+| `cosmos-upgrade-validator` | Chain upgrades, state migrations, version compatibility |
+| `cosmos-gas-optimizer` | Gas efficiency, storage patterns, computation optimization |
+
+### General Purpose Reviewers
+
+| Agent | Purpose |
+|-------|---------|
+| `security-sentinel` | Input validation, authorization, OWASP vulnerabilities |
+| `performance-oracle` | Algorithmic complexity, caching, resource usage |
+| `data-integrity-guardian` | State consistency, migrations, genesis handling |
+
+### Cross-Chain
+
+| Agent | Purpose |
+|-------|---------|
+| `hyperlane-expert` | Hyperlane integration, ISM configuration, cross-chain messaging |
+
 ## Commands
+
+### Core Workflows
 
 | Command | Purpose |
 |---------|---------|
-| `/compound-engineering-celestia:workflows:review` | Comprehensive code review with all agents |
-| `/compound-engineering-celestia:workflows:plan` | Create implementation plans for modules |
-| `/compound-engineering-celestia:workflows:work` | Execute plans with quality gates |
-| `/compound-engineering-celestia:workflows:compound` | Document solved problems |
+| `/celestia-engineering:workflows:review` | Comprehensive code review with all agents |
+| `/celestia-engineering:workflows:plan` | Create implementation plans for modules |
+| `/celestia-engineering:workflows:work` | Execute plans with quality gates |
+| `/celestia-engineering:workflows:compound` | Document solved problems |
+
+### Advanced Workflows
+
+| Command | Purpose |
+|---------|---------|
+| `/celestia-engineering:workflows:deepen-plan` | Enhance plans with parallel research |
+| `/celestia-engineering:workflows:triage` | Categorize and prioritize findings |
+| `/celestia-engineering:workflows:resolve_pr_parallel` | Resolve PR comments in parallel |
+| `/celestia-engineering:workflows:plan_review` | Multi-agent plan review before implementation |
 
 ## Skills
 
 | Skill | Purpose |
 |-------|---------|
 | `cosmos-patterns` | Module structure, proto conventions, keeper patterns |
+| `git-worktree` | Isolated parallel development without branch switching |
 
 ## Installation
 
 ### Option 1: Clone to plugins directory
 
 ```bash
-git clone https://github.com/celestiaorg/compound-engineering-celestia ~/.claude/plugins/compound-engineering-celestia
+git clone https://github.com/celestiaorg/celestia-engineering ~/.claude/plugins/celestia-engineering
 ```
 
 ### Option 2: Manual copy
 
-Copy this directory to `~/.claude/plugins/compound-engineering-celestia`
+Copy this directory to `~/.claude/plugins/celestia-engineering`
 
 ### Verify installation
 
 Restart Claude Code and run:
 ```
-/compound-engineering-celestia:workflows:review --help
+/celestia-engineering:workflows:review --help
 ```
 
 ## Usage
 
 ### Code Review
 ```
-/compound-engineering-celestia:workflows:review 123
+/celestia-engineering:workflows:review 123
 ```
-Reviews PR #123 using all 4 specialized agents.
+Reviews PR #123 using all specialized agents.
 
 ### Plan a Module
 ```
-/compound-engineering-celestia:workflows:plan "Add a burn module that allows users to burn TIA"
+/celestia-engineering:workflows:plan "Add a burn module that allows users to burn TIA"
 ```
 Creates a detailed implementation plan.
 
+### Review a Plan
+```
+/celestia-engineering:workflows:plan_review plan.md
+```
+Multi-agent review of the plan before implementation.
+
+### Deepen a Plan
+```
+/celestia-engineering:workflows:deepen-plan plan.md
+```
+Enhance plan with research and best practices.
+
 ### Execute a Plan
 ```
-/compound-engineering-celestia:workflows:work plan.md
+/celestia-engineering:workflows:work plan.md
 ```
 Implements the plan with continuous testing.
 
+### Resolve PR Comments
+```
+/celestia-engineering:workflows:resolve_pr_parallel 123
+```
+Address all review comments in parallel.
+
+### Triage Findings
+```
+/celestia-engineering:workflows:triage review
+```
+Categorize and prioritize review findings.
+
 ### Document a Solution
 ```
-/compound-engineering-celestia:workflows:compound
+/celestia-engineering:workflows:compound
 ```
 Documents the recently solved problem.
 

@@ -1,6 +1,34 @@
 # Changelog
 
-All notable changes to compound-engineering-celestia will be documented in this file.
+All notable changes to celestia-engineering will be documented in this file.
+
+## [2.0.0] - 2025-01-13
+
+### Added
+
+**New Agents (8):**
+- `security-sentinel`: Input validation, authorization, OWASP vulnerabilities
+- `performance-oracle`: Algorithmic complexity, caching, resource usage
+- `data-integrity-guardian`: State consistency, migrations, genesis handling
+- `cosmos-ibc-expert`: IBC packet handling, channel lifecycle, cross-chain security
+- `cosmos-state-machine-reviewer`: ABCI lifecycle, determinism, consensus safety
+- `cosmos-upgrade-validator`: Chain upgrades, state migrations, version compatibility
+- `cosmos-gas-optimizer`: Gas efficiency, storage patterns, computation optimization
+- `hyperlane-expert`: Hyperlane integration, ISM configuration, cross-chain messaging
+
+**New Commands (4):**
+- `workflows:deepen-plan`: Enhance plans with parallel research
+- `workflows:triage`: Categorize and prioritize findings
+- `workflows:resolve_pr_parallel`: Resolve PR comments in parallel
+- `workflows:plan_review`: Multi-agent plan review before implementation
+
+**New Skills (1):**
+- `git-worktree`: Isolated parallel development without branch switching
+
+### Changed
+
+- Renamed from `compound-engineering-celestia` to `celestia-engineering`
+- Updated all command prefixes to use new plugin name
 
 ## [1.0.0] - 2025-01-13
 
