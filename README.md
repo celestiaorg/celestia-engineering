@@ -50,7 +50,7 @@ Celestia/Cosmos SDK development workflows for Claude Code.
 
 | Command | Purpose |
 |---------|---------|
-| `/celestia-engineering:workflows:review` | Comprehensive code review with all agents |
+| `/celestia-engineering:workflows:review` | Intelligent code review with conditional agent selection |
 | `/celestia-engineering:workflows:plan` | Create implementation plans for modules |
 | `/celestia-engineering:workflows:work` | Execute plans with quality gates |
 | `/celestia-engineering:workflows:compound` | Document solved problems |
@@ -96,7 +96,26 @@ Restart Claude Code and run:
 ```
 /celestia-engineering:workflows:review 123
 ```
-Reviews PR #123 using all specialized agents.
+Reviews PR #123 using intelligent agent selection. Agents are triggered based on file patterns:
+
+**Always run:**
+- `cosmos-sdk-reviewer` - Core SDK patterns
+- `security-sentinel` - General security
+
+**Conditional:**
+| Agent | Triggers When |
+|-------|---------------|
+| `cosmos-proto-expert` | `*.proto` files changed |
+| `cosmos-test-reviewer` | `*_test.go` files changed |
+| `cosmos-ibc-expert` | IBC code (`OnRecvPacket`, `channeltypes`) |
+| `cosmos-state-machine-reviewer` | ABCI code (`BeginBlock`, `EndBlock`) |
+| `cosmos-upgrade-validator` | Upgrade/migration code |
+| `cosmos-gas-optimizer` | Keeper/storage operations |
+| `data-integrity-guardian` | Genesis or migration code |
+| `hyperlane-expert` | Hyperlane imports (`Mailbox`, `ISM`) |
+| `performance-oracle` | Complex iterations |
+
+The summary report shows which agents ran and why.
 
 ### Plan a Module
 ```
