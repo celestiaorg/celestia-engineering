@@ -1,0 +1,9 @@
+{
+  "name": "compound-engineering-celestia",
+  "version": "1.0.0",
+  "description": "Celestia/Cosmos SDK development workflows. 4 agents, 4 commands, 1 skill.",
+  "author": {
+    "name": "Celestia Team"
+  },
+  "keywords": ["celestia", "cosmos-sdk", "blockchain", "go", "proto", "keeper"]
+}
