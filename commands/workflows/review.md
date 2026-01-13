@@ -6,7 +6,7 @@ argument-hint: "[PR number, GitHub URL, branch name, or 'latest']"
 
 # Cosmos SDK Code Review
 
-Perform exhaustive code reviews for Celestia/Cosmos SDK changes using specialized agents.
+Perform intelligent code reviews for Celestia/Cosmos SDK changes using specialized agents that are triggered based on the files changed.
 
 ## Prerequisites
 
@@ -24,38 +24,87 @@ Perform exhaustive code reviews for Celestia/Cosmos SDK changes using specialize
 - [ ] Fetch PR metadata using `gh pr view --json` for title, body, files
 - [ ] Checkout the branch or create worktree for isolated review
 
-### 2. Parallel Agent Review
+### 2. Analyze Changed Files
+
+Scan PR files to determine which agents to run:
+
+```bash
+# Get list of changed files
+gh pr view [number] --json files -q '.files[].path'
+
+# For each file, also scan content for trigger keywords
+```
+
+**Build trigger map:**
+
+| Flag | Condition |
+|------|-----------|
+| `hasProto` | Any file matches `*.proto` |
+| `hasTests` | Any file matches `*_test.go` |
+| `hasIBC` | Any file in `x/ibc/` OR contains `OnRecvPacket`, `OnAcknowledgement`, `OnTimeout`, `channeltypes` |
+| `hasABCI` | Any file is `app.go`, `module.go` OR contains `BeginBlock`, `EndBlock`, `DeliverTx` |
+| `hasUpgrade` | Any file contains `upgrade`, `migration`, `RegisterUpgradeHandlers`, `SetUpgradeHandler` |
+| `hasKeeper` | Any file is `keeper.go` OR contains `KVStore`, `Iterator`, `store.Set`, `store.Get` |
+| `hasGenesis` | Any file is `genesis.go` OR contains `InitGenesis`, `ExportGenesis` |
+| `hasHyperlane` | Any file contains `hyperlane`, `Mailbox`, `ISM`, `IMessageRecipient`, `dispatch` |
+| `hasSecuritySensitive` | Any file in `x/auth/`, `x/bank/` OR contains `MsgServer`, authorization patterns |
+
+### 3. Core Agents (Always Run)
 
 <parallel_tasks>
 
-Run ALL review agents in parallel:
+These agents run on EVERY review:
 
-1. Task cosmos-sdk-reviewer(PR content) - Proto definitions, keeper patterns, typed events, tests
-2. Task cosmos-proto-expert(PR content) - gRPC/protobuf design, backwards compatibility
-3. Task cosmos-security-auditor(PR content) - Security vulnerabilities, authorization, IBC safety
-4. Task cosmos-test-reviewer(PR content) - Test coverage, test patterns, integration tests
+1. **Task cosmos-sdk-reviewer** - Proto definitions, keeper patterns, typed events, tests
+2. **Task security-sentinel** - Input validation, authorization, general security
 
 </parallel_tasks>
 
-### 3. Conditional Agents
+### 4. Conditional Agents
 
 <conditional_agents>
 
-**If PR contains IBC code (x/ibc/, ibc.*):**
-- Run cosmos-security-auditor with IBC focus
-- Check packet validation, timeout handling, channel security
+Run specialized agents based on detected patterns:
 
-**If PR contains proto changes (proto/*.proto):**
-- Run cosmos-proto-expert with backwards compatibility focus
-- Check for breaking changes, reserved fields
+**If hasProto:**
+- Task cosmos-proto-expert - gRPC/protobuf design, backwards compatibility
+
+**If hasTests:**
+- Task cosmos-test-reviewer - Test coverage, test patterns, integration tests
+
+**If hasIBC:**
+- Task cosmos-ibc-expert - Packet handling, channel lifecycle, cross-chain security
+- Task cosmos-security-auditor - IBC-specific security (packet validation, timeouts)
+
+**If hasABCI:**
+- Task cosmos-state-machine-reviewer - Determinism, ABCI lifecycle, consensus safety
+
+**If hasUpgrade:**
+- Task cosmos-upgrade-validator - Upgrade handlers, state migrations, version compatibility
+- Task data-integrity-guardian - Migration safety, rollback support
+
+**If hasKeeper:**
+- Task cosmos-gas-optimizer - Storage patterns, gas efficiency, iteration optimization
+
+**If hasGenesis:**
+- Task data-integrity-guardian - Genesis export/import, state consistency
+
+**If hasHyperlane:**
+- Task hyperlane-expert - Mailbox integration, ISM configuration, cross-chain messaging
+
+**If hasSecuritySensitive:**
+- Task cosmos-security-auditor - Authorization, permissions, security-critical code
+
+**If complex iterations detected (Iterator, large loops):**
+- Task performance-oracle - Algorithmic complexity, scaling concerns
 
 </conditional_agents>
 
-### 4. Synthesize Findings
+### 5. Synthesize Findings
 
 After all agents complete:
 
-1. **Collect findings** from all parallel agents
+1. **Collect findings** from all triggered agents
 2. **Categorize by severity:**
    - P1 CRITICAL: Security issues, breaking changes, data loss risks
    - P2 IMPORTANT: Proto violations, keeper anti-patterns, missing tests
@@ -63,13 +112,21 @@ After all agents complete:
 3. **Remove duplicates** across agent reports
 4. **Create action plan** with specific fixes
 
-### 5. Summary Report
+### 6. Summary Report
 
 ```markdown
 ## Code Review Complete
 
 **Review Target:** PR #XXX - [Title]
 **Branch:** [branch-name]
+
+### Agents Triggered:
+| Agent | Reason |
+|-------|--------|
+| cosmos-sdk-reviewer | Always (core) |
+| security-sentinel | Always (core) |
+| cosmos-proto-expert | `proto/tx.proto` changed |
+| cosmos-ibc-expert | `OnRecvPacket` detected in `x/mymodule/ibc.go` |
 
 ### Findings Summary:
 - **Total Findings:** [X]
@@ -84,18 +141,12 @@ After all agents complete:
 ### P2 Findings (Should Fix):
 1. [Finding with file:line reference]
 
-### Review Agents Used:
-- cosmos-sdk-reviewer
-- cosmos-proto-expert
-- cosmos-security-auditor
-- cosmos-test-reviewer
-
 ### Next Steps:
 1. Address all P1 findings before merge
 2. Consider P2 findings for this PR or follow-up
 ```
 
-### 6. Optional: Run Tests
+### 7. Optional: Run Tests
 
 After presenting findings, offer:
 
