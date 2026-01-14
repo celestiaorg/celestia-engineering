@@ -195,7 +195,39 @@ func (k Keeper) GetBalance(ctx context.Context, addr sdk.AccAddress) sdk.Coins {
 }
 ```
 
-## 6. SIGNS OF COMPLEXITY
+## 6. MAGIC NUMBERS - HIGH PRIORITY
+
+### Raw numeric literals
+```go
+// FAIL: What do these numbers mean?
+if count > 100 {
+    return ErrTooMany
+}
+amount := sdk.NewCoin(denom, math.NewInt(1000000))
+timeout := time.Duration(30) * time.Second
+
+// PASS: Named constants explain intent
+const (
+    maxItems       = 100
+    utiaPerTIA     = 1_000_000
+    defaultTimeout = 30 * time.Second
+)
+
+if count > maxItems {
+    return ErrTooMany
+}
+amount := sdk.NewCoin(denom, math.NewInt(utiaPerTIA))
+timeout := defaultTimeout
+```
+
+### Exception: obvious values
+These are fine without constants:
+- `0`, `1`, `-1` for initialization/increment
+- `100` for percentages when contextually clear
+- Array indices
+- Loop bounds when iterating known collections
+
+## 7. SIGNS OF COMPLEXITY
 
 Watch for these patterns:
 - More than 3 levels of nesting
@@ -206,8 +238,9 @@ Watch for these patterns:
 - Packages with only one exported function
 - "Manager", "Handler", "Processor" suffix explosion
 - Config structs with mostly default values
+- Magic numbers without named constants
 
-## SIMPLIFICATION CHECKLIST
+## 8. SIMPLIFICATION CHECKLIST
 
 For every PR, ask:
 
@@ -218,6 +251,7 @@ For every PR, ask:
 5. [ ] **Duplication**: Is similar logic repeated elsewhere?
 6. [ ] **Nesting**: Are there more than 2 levels of indentation?
 7. [ ] **Length**: Are functions under 50 lines?
+8. [ ] **Magic Numbers**: Are numeric literals named?
 
 ## REVIEW OUTPUT FORMAT
 
