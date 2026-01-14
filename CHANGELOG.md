@@ -2,6 +2,17 @@
 
 All notable changes to celestia-engineering will be documented in this file.
 
+## [2.1.0] - 2025-01-14
+
+### Added
+
+**New Agent (1):**
+- `code-simplifier`: Identifies unnecessary complexity, over-engineering, premature abstractions, and redundant patterns. Added as a core agent that runs on every review.
+
+### Changed
+
+- Updated review workflow to include `code-simplifier` as a core agent alongside `cosmos-sdk-reviewer` and `security-sentinel`
+
 ## [2.0.0] - 2025-01-13
 
 ### Added

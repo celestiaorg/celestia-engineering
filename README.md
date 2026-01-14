@@ -6,7 +6,7 @@ Celestia/Cosmos SDK development workflows for Claude Code.
 
 | Type | Count | Description |
 |------|-------|-------------|
-| Agents | 12 | Specialized code reviewers |
+| Agents | 13 | Specialized code reviewers |
 | Commands | 8 | Workflow orchestration |
 | Skills | 2 | Development patterns |
 
@@ -37,6 +37,7 @@ Celestia/Cosmos SDK development workflows for Claude Code.
 | `security-sentinel` | Input validation, authorization, OWASP vulnerabilities |
 | `performance-oracle` | Algorithmic complexity, caching, resource usage |
 | `data-integrity-guardian` | State consistency, migrations, genesis handling |
+| `code-simplifier` | Unnecessary complexity, over-engineering, redundant patterns |
 
 ### Cross-Chain
 
@@ -208,6 +209,7 @@ Reviews PR #123 using intelligent agent selection. Agents are triggered based on
 **Always run:**
 - `cosmos-sdk-reviewer` - Core SDK patterns
 - `security-sentinel` - General security
+- `code-simplifier` - Complexity and over-engineering
 
 **Conditional:**
 | Agent | Triggers When |

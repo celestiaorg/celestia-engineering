@@ -57,6 +57,7 @@ These agents run on EVERY review:
 
 1. **Task cosmos-sdk-reviewer** - Proto definitions, keeper patterns, typed events, tests
 2. **Task security-sentinel** - Input validation, authorization, general security
+3. **Task code-simplifier** - Unnecessary complexity, over-engineering, redundant patterns
 
 </parallel_tasks>
 
