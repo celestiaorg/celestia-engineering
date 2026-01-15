@@ -37,6 +37,7 @@ For each step in the plan:
 3. **Run verification:**
    ```bash
    go build ./...
+   gci write ./x/[module]/...  # Auto-fix import formatting
    go test ./x/[module]/...
    ```
 4. **If tests fail:** Fix before proceeding
@@ -59,12 +60,17 @@ make proto-gen
 
 # Verify generation succeeded
 go build ./...
+
+# Fix any lint issues in generated/new code
+gci write ./x/[module]/...
+golangci-lint run ./x/[module]/... --fix
 ```
 
 **Common issues:**
 - Missing imports in proto files
 - go_package path incorrect
 - Codec not registered
+- Import formatting (gci) - auto-fixed above
 
 ### 4. Quality Gates
 
@@ -122,6 +128,37 @@ Self-check patterns:
 - [ ] Using EmitTypedEvent, not legacy EmitEvent
 
 </quality_checks>
+
+### 4.5. Common Lint Issues
+
+<lint_fixes>
+
+If Gate 3 (Lint) fails, use these quick fixes:
+
+**gci (import formatting):**
+```bash
+# Check what needs fixing
+gci diff ./x/[module]/...
+
+# Auto-fix
+gci write ./x/[module]/...
+```
+
+Import order must be: stdlib → blank line → all external packages (alphabetical, NO extra blank lines between external packages)
+
+**gofumpt (code formatting):**
+```bash
+gofumpt -w ./x/[module]/...
+```
+
+**Run full lint with auto-fix:**
+```bash
+golangci-lint run ./x/[module]/... --fix
+```
+
+**Pro tip:** Run `gci write` after every file edit to avoid CI failures.
+
+</lint_fixes>
 
 ### 5. Code Review (Optional)
 

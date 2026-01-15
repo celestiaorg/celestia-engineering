@@ -49,6 +49,22 @@ gh pr view [number] --json files -q '.files[].path'
 | `hasHyperlane` | Any file contains `hyperlane`, `Mailbox`, `ISM`, `IMessageRecipient`, `dispatch` |
 | `hasSecuritySensitive` | Any file in `x/auth/`, `x/bank/` OR contains `MsgServer`, authorization patterns |
 
+### 2.5. Lint Check (Pre-Review Gate)
+
+Before running semantic review agents, ensure code passes lint:
+
+```bash
+# Run lint on the module
+golangci-lint run ./x/[module]/...
+```
+
+**If lint fails:**
+- **gci errors**: Run `gci write ./x/[module]/...` to fix import formatting
+- **gofumpt errors**: Run `gofumpt -w ./x/[module]/...`
+- **Other errors**: Fix manually or use `golangci-lint run --fix`
+
+> **Note:** Lint issues are P1 blockers. Fix before proceeding with semantic review.
+
 ### 3. Core Agents (Always Run)
 
 <parallel_tasks>
