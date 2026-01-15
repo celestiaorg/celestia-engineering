@@ -97,6 +97,30 @@ go tool cover -func=coverage.out
 ```
 Should be >80% for new code.
 
+**Gate 5: SDK Patterns**
+
+Quick pattern validation for common issues:
+
+```bash
+# Check error codes start from 2
+grep -rn "errors.Register.*ModuleName, 1," ./x/[module]/types/*.go && echo "❌ Error: SDK error codes must start from 2" && exit 1
+
+# Check for panics on input validation (should return error)
+grep -rn 'panic(".*invalid\|panic(".*must be' ./x/[module]/*.go && echo "⚠️ Warning: Consider returning error instead of panic for input validation"
+
+# Check for raw byte slice prefixes
+grep -rn 'var.*Prefix.*=.*\[\]byte' ./x/[module]/types/keys.go && echo "⚠️ Warning: Use collections.NewPrefix() instead of []byte{}"
+```
+
+Self-check patterns:
+- [ ] Error codes start from 2 (not 1)
+- [ ] Functions return errors, not panic on bad input
+- [ ] Nil checks in NewKeeper, not scattered in methods
+- [ ] Using collections.NewPrefix() for store prefixes
+- [ ] Using address.Module() for address derivation
+- [ ] No manual GetSigners() (proto annotation handles it)
+- [ ] Using EmitTypedEvent, not legacy EmitEvent
+
 </quality_checks>
 
 ### 5. Code Review (Optional)
@@ -175,6 +199,7 @@ gh pr create --title "feat(module): [feature]" --body "## Summary
 - [x] Tests pass
 - [x] Lint clean
 - [x] Coverage >80%
+- [x] SDK patterns validated
 
 ### Next Steps:
 1. Request review from team

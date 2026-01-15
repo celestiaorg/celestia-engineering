@@ -282,3 +282,106 @@ func NewKeeper(...) Keeper { ... }
 // It validates [what], updates [what state], and emits [what event].
 func (k Keeper) Xxx(...) { ... }
 ```
+
+## Nil Check Pattern
+
+Check required dependencies in NewKeeper, panic if nil:
+
+```go
+func NewKeeper(
+    cdc codec.BinaryCodec,
+    storeService store.KVStoreService,
+    bankKeeper types.BankKeeper,  // Required
+    optionalKeeper *OtherKeeper,  // Optional - can be nil
+) Keeper {
+    if bankKeeper == nil {
+        panic("bankKeeper cannot be nil")
+    }
+    // optionalKeeper can remain nil - check in methods if needed
+    return Keeper{...}
+}
+```
+
+Don't scatter nil checks in methods:
+
+```go
+// WRONG - nil checks in every method
+func (k Keeper) SomeMethod(ctx context.Context) error {
+    if k.bankKeeper == nil {
+        return ErrNotConfigured
+    }
+    // ...
+}
+
+// CORRECT - panic in constructor, trust in methods
+func (k Keeper) SomeMethod(ctx context.Context) error {
+    // k.bankKeeper guaranteed non-nil from NewKeeper
+    return k.bankKeeper.SendCoins(ctx, ...)
+}
+```
+
+## Error Code Numbering
+
+```go
+// types/errors.go
+package types
+
+import "cosmossdk.io/errors"
+
+var (
+    // Start from 2 - code 1 is reserved by SDK
+    ErrInvalidInput  = errors.Register(ModuleName, 2, "invalid input")
+    ErrNotFound      = errors.Register(ModuleName, 3, "not found")
+    ErrUnauthorized  = errors.Register(ModuleName, 4, "unauthorized")
+)
+```
+
+## Collections Prefix Pattern
+
+Use `collections.NewPrefix()` instead of raw byte slices:
+
+```go
+// types/keys.go
+package types
+
+import "cosmossdk.io/collections"
+
+var (
+    // WRONG - raw byte slices
+    // ParamsPrefix = []byte{0x01}
+
+    // CORRECT - collections.NewPrefix
+    ParamsPrefix = collections.NewPrefix(1)
+    ItemsPrefix  = collections.NewPrefix(2)
+)
+```
+
+## Query Validation Pattern
+
+Query servers should validate preconditions before returning:
+
+```go
+func (q queryServer) DeriveAddress(ctx context.Context, req *types.QueryDeriveAddressRequest) (*types.QueryDeriveAddressResponse, error) {
+    // 1. Validate request
+    if req == nil {
+        return nil, status.Error(codes.InvalidArgument, "nil request")
+    }
+
+    // 2. Validate preconditions (can the operation succeed?)
+    hasRoute, err := q.k.HasRoute(ctx, req.Domain)
+    if err != nil {
+        return nil, status.Errorf(codes.Internal, "route check failed: %v", err)
+    }
+    if !hasRoute {
+        return nil, status.Errorf(codes.FailedPrecondition, "no route to domain %d", req.Domain)
+    }
+
+    // 3. Only then return the result
+    addr, err := types.DeriveAddress(req.Domain, req.Recipient)
+    if err != nil {
+        return nil, status.Errorf(codes.InvalidArgument, "derivation failed: %v", err)
+    }
+
+    return &types.QueryDeriveAddressResponse{Address: addr.String()}, nil
+}
+```
