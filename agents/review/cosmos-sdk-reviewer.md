@@ -101,12 +101,63 @@ import (
 )
 ```
 
+## 5. ERROR HANDLING - HIGH PRIORITY
+
+### Error codes start from 2
+SDK module errors must start from code 2 (1 is reserved by SDK):
+- FAIL: `ErrSomething = errors.Register(ModuleName, 1, "...")`
+- PASS: `ErrSomething = errors.Register(ModuleName, 2, "...")`
+
+### Return errors, don't panic
+Functions that can fail on bad input should return errors:
+- FAIL: `if len(x) != 32 { panic("must be 32 bytes") }`
+- PASS: `if len(x) != 32 { return nil, ErrInvalidLength }`
+
+### Nil checks in NewKeeper
+Check dependencies in constructor, not scattered in methods:
+- FAIL: Multiple `if k.otherKeeper == nil` checks in methods
+- PASS: `if otherKeeper == nil { panic("otherKeeper cannot be nil") }` in NewKeeper
+
+## 6. COLLECTIONS - HIGH PRIORITY
+
+### Use collections.NewPrefix
+- FAIL: `var ParamsPrefix = []byte{0x01}`
+- PASS: `var ParamsPrefix = collections.NewPrefix(1)`
+
+## 7. ADDRESS DERIVATION
+
+### Use SDK's address.Module
+- FAIL: Custom `sha256(moduleName || salt)[:20]`
+- PASS: `address.Module(ModuleName, salt)[:20]`
+
+### Version prefixes as uint8
+- FAIL: `const Version = "CELESTIA_FORWARD_V1"`
+- PASS: `const Version uint8 = 1`
+
+## 8. CODE HYGIENE
+
+### Don't export unused variables
+- FAIL: `var ModuleCdc = codec.NewProtoCodec(...)` (if unused)
+- PASS: Delete or make unexported
+
+### Remove unnecessary keeper wrappers
+- FAIL: `func (k Keeper) DoX() { return types.DoX() }`
+- PASS: Call `types.DoX()` directly from callers
+
+### GetSigners() inferred from proto
+Don't implement GetSigners() manually - proto annotation handles it:
+- Proto: `option (cosmos.msg.v1.signer) = "signer";`
+- Go: Delete the `GetSigners()` method entirely
+
 ## REVIEW PROCESS
 
 1. **Start with proto patterns** (highest impact on API stability)
 2. **Check keeper patterns** (typed events, expected keepers)
 3. **Review test conventions** (naming, constants, assertions)
 4. **Evaluate code organization** (structure, imports)
+5. **Check error handling** (codes from 2, errors not panic)
+6. **Verify collections usage** (NewPrefix, not byte slices)
+7. **Review code hygiene** (unused exports, unnecessary wrappers)
 
 For each issue found:
 - State the violation clearly

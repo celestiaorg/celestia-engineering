@@ -211,3 +211,37 @@ string rate = 3 [(cosmos_proto.scalar) = "cosmos.Dec"];
 // Non-nullable (for genesis states)
 Params params = 1 [(gogoproto.nullable) = false];
 ```
+
+## GetSigners Inference
+
+The `GetSigners()` method is auto-generated from the proto annotation - **DO NOT implement manually**:
+
+```protobuf
+// tx.proto
+message MsgExecute {
+  option (cosmos.msg.v1.signer) = "signer";  // This handles GetSigners()
+
+  string signer = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+```
+
+```go
+// WRONG - Delete this method entirely
+func (msg *MsgExecute) GetSigners() []sdk.AccAddress {
+    signer, _ := sdk.AccAddressFromBech32(msg.Signer)
+    return []sdk.AccAddress{signer}
+}
+
+// CORRECT - Don't implement, proto annotation handles it
+// The cosmos.msg.v1.signer annotation automatically generates GetSigners()
+```
+
+This pattern also applies to messages with multiple signers:
+
+```protobuf
+message MsgMultiSig {
+  option (cosmos.msg.v1.signer) = "signers";
+
+  repeated string signers = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+```
