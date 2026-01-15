@@ -2,6 +2,13 @@
 
 All notable changes to celestia-engineering will be documented in this file.
 
+## [2.2.0] - 2025-01-15
+
+### Added
+
+**New Skill (1):**
+- `update-plugin`: Streamlines updating the installed Claude Code plugin with latest changes from the local repo
+
 ## [2.1.0] - 2025-01-14
 
 ### Added

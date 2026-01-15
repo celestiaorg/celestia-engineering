@@ -8,7 +8,7 @@ Celestia/Cosmos SDK development workflows for Claude Code.
 |------|-------|-------------|
 | Agents | 13 | Specialized code reviewers |
 | Commands | 8 | Workflow orchestration |
-| Skills | 2 | Development patterns |
+| Skills | 3 | Development patterns |
 
 ## Agents
 
@@ -71,6 +71,7 @@ Celestia/Cosmos SDK development workflows for Claude Code.
 |-------|---------|
 | `cosmos-patterns` | Module structure, proto conventions, keeper patterns |
 | `git-worktree` | Isolated parallel development without branch switching |
+| `update-plugin` | Update installed plugin with latest changes from local repo |
 
 ## Installation
 
