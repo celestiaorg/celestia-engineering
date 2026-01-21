@@ -149,6 +149,57 @@ Don't implement GetSigners() manually - proto annotation handles it:
 - Proto: `option (cosmos.msg.v1.signer) = "signer";`
 - Go: Delete the `GetSigners()` method entirely
 
+## 9. COMMON ANTI-PATTERNS - FROM PR REVIEWS
+
+### Wrong semantic error return
+Don't reuse existing errors with wrong meaning:
+- FAIL: `if p.MinForwardAmount.IsNegative() { return ErrBelowMinimum }` (ErrBelowMinimum means balance issue, not validation)
+- PASS: `if p.MinForwardAmount.IsNegative() { return fmt.Errorf("min_forward_amount cannot be negative: %s", p.MinForwardAmount) }`
+
+**Why:** Error messages should accurately describe the actual problem. Reusing errors creates confusion during debugging.
+
+### Hardcoded denom strings
+Never hardcode chain-specific strings:
+- FAIL: `sdk.NewCoin("utia", amount)`
+- FAIL: `case denom == "utia":`
+- PASS: `sdk.NewCoin(appconsts.BondDenom, amount)`
+- PASS: `case denom == appconsts.BondDenom:`
+
+**Why:** Maintainability. If the denom changes, all hardcoded strings break.
+
+### Unnecessary ErrNotFound fallback
+Don't silently fall back to defaults when params are missing:
+- FAIL:
+  ```go
+  if errors.Is(err, collections.ErrNotFound) {
+      params = types.DefaultParams()  // Silent fallback
+  }
+  ```
+- PASS:
+  ```go
+  if err != nil {
+      return nil, fmt.Errorf("failed to read module params: %w", err)
+  }
+  ```
+
+**Why:** InitGenesis always sets params. If missing, something is seriously wrong - fail loudly so it's caught immediately, not masked.
+
+### Schema build ordering (FAQ)
+Collections items must be registered before building schema:
+```go
+sb := collections.NewSchemaBuilder(storeService)
+
+k := Keeper{
+    // collections.NewItem registers with sb
+    Params: collections.NewItem(sb, ...),
+}
+
+// Schema built AFTER all items registered
+schema, err := sb.Build()
+```
+
+**Why:** This is the builder pattern. NewItem() registers, Build() finalizes. Add comment if reviewers question the ordering.
+
 ## REVIEW PROCESS
 
 1. **Start with proto patterns** (highest impact on API stability)
@@ -158,6 +209,7 @@ Don't implement GetSigners() manually - proto annotation handles it:
 5. **Check error handling** (codes from 2, errors not panic)
 6. **Verify collections usage** (NewPrefix, not byte slices)
 7. **Review code hygiene** (unused exports, unnecessary wrappers)
+8. **Check for common anti-patterns** (semantic errors, hardcoded strings, silent fallbacks)
 
 For each issue found:
 - State the violation clearly
