@@ -25,6 +25,9 @@ See [proto-conventions.md](./references/proto-conventions.md) for protobuf patte
 ### Keeper Patterns
 See [keeper-patterns.md](./references/keeper-patterns.md) for keeper implementation.
 
+### Ante Handler Patterns
+See [ante-handler-patterns.md](./references/ante-handler-patterns.md) for decorator patterns including terminating decorators for protocol-injected transactions.
+
 ## Essential Principles
 
 ### 1. Proto First
@@ -63,3 +66,4 @@ go build ./...
 - [Module Structure](./references/module-structure.md)
 - [Proto Conventions](./references/proto-conventions.md)
 - [Keeper Patterns](./references/keeper-patterns.md)
+- [Ante Handler Patterns](./references/ante-handler-patterns.md)

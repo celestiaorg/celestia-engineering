@@ -2,6 +2,12 @@
 
 All notable changes to celestia-engineering will be documented in this file.
 
+## [2.2.2] - 2025-01-22
+
+### Added
+
+- `skills/cosmos-patterns/references/ante-handler-patterns.md` - Ante handler decorator patterns including terminating decorators for protocol-injected transactions
+
 ## [2.2.1] - 2025-01-22
 
 ### Changed
