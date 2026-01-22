@@ -1,6 +1,6 @@
 {
   "name": "celestia-engineering",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Celestia/Cosmos SDK development workflows. 13 agents, 8 commands, 3 skills.",
   "author": {
     "name": "Celestia Team"

@@ -2,6 +2,12 @@
 
 All notable changes to celestia-engineering will be documented in this file.
 
+## [2.2.1] - 2025-01-22
+
+### Changed
+
+- `workflows:resolve_pr_parallel` now always includes commit hash reference in comment replies
+
 ## [2.2.0] - 2025-01-15
 
 ### Added
