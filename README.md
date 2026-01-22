@@ -1,6 +1,8 @@
 # celestia-engineering
 
-Celestia/Cosmos SDK development workflows for Claude Code.
+Celestia/Cosmos SDK development workflows for Claude Code with **repo-aware context detection**.
+
+> **New in v2.3.0:** Workflows now detect repository type via `go.mod` and automatically adjust agent selection. Non-Cosmos SDK repos (celestia-node, rsmt2d, etc.) will skip Cosmos-specific agents and run general-purpose reviewers only.
 
 ## Components
 
@@ -205,14 +207,26 @@ Then try:
 ```
 /celestia-engineering:workflows:review 123
 ```
-Reviews PR #123 using intelligent agent selection. Agents are triggered based on file patterns:
+Reviews PR #123 using intelligent agent selection. The workflow first detects repository type via `go.mod`, then selects appropriate agents.
 
-**Always run:**
+**Repository Detection:**
+| Module Path Contains | Type | Agents Used |
+|---------------------|------|-------------|
+| `celestia-app`, `rollkit`, `cosmos-sdk` | Cosmos SDK | Full agent suite |
+| `celestia-node` | DA Layer | General-purpose only |
+| `rsmt2d` | Crypto Library | General-purpose only |
+| *(other)* | Generic Go | General-purpose only |
+
+**Cosmos SDK repos - Always run:**
 - `cosmos-sdk-reviewer` - Core SDK patterns
 - `security-sentinel` - General security
 - `code-simplifier` - Complexity and over-engineering
 
-**Conditional:**
+**Non-Cosmos SDK repos - Always run:**
+- `security-sentinel` - General security
+- `code-simplifier` - Complexity and over-engineering
+
+**Cosmos SDK repos - Conditional:**
 | Agent | Triggers When |
 |-------|---------------|
 | `cosmos-proto-expert` | `*.proto` files changed |
@@ -222,16 +236,21 @@ Reviews PR #123 using intelligent agent selection. Agents are triggered based on
 | `cosmos-upgrade-validator` | Upgrade/migration code |
 | `cosmos-gas-optimizer` | Keeper/storage operations |
 | `data-integrity-guardian` | Genesis or migration code |
+
+**All repos - Conditional:**
+| Agent | Triggers When |
+|-------|---------------|
 | `hyperlane-expert` | Hyperlane imports (`Mailbox`, `ISM`) |
 | `performance-oracle` | Complex iterations |
+| `data-integrity-guardian` | State mutations, migrations |
 
-The summary report shows which agents ran and why.
+The summary report shows repository context, which agents ran, and why.
 
-### Plan a Module
+### Plan an Implementation
 ```
 /celestia-engineering:workflows:plan "Add a burn module that allows users to burn TIA"
 ```
-Creates a detailed implementation plan.
+Creates a detailed implementation plan. For Cosmos SDK repos, includes proto definitions, keeper design, and module registration. For non-Cosmos repos, provides generic Go implementation templates.
 
 ### Review a Plan
 ```
