@@ -139,16 +139,22 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 
 # Push
 git push
+
+# Capture commit hash for reply references
+COMMIT_SHA=$(git rev-parse HEAD)
+COMMIT_SHORT=$(git rev-parse --short HEAD)
 ```
 
 ### 9. Post Comment Responses
 
-For each comment, post the response:
+For each comment, post the response. Include the commit hash so reviewers can easily navigate to the fix:
 
 ```bash
-# Reply to review comment
+# Reply to review comment with commit reference
 gh api repos/{owner}/{repo}/pulls/{pr}/comments/{comment_id}/replies \
-  -f body="[Response text]"
+  -f body="[Response text]
+
+Addressed in ${COMMIT_SHORT}"
 ```
 
 ### 10. Summary Report
