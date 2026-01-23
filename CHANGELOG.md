@@ -2,6 +2,19 @@
 
 All notable changes to celestia-engineering will be documented in this file.
 
+## [2.3.0] - 2026-01-22
+
+### Added
+
+- Repository context detection in `workflows:review` and `workflows:plan`
+- Conditional agent invocation based on repo type (celestia-app, celestia-node, rsmt2d, generic Go)
+- Support for non-Cosmos SDK repos (cosmos-specific agents skipped, general-purpose agents run)
+
+### Changed
+
+- `workflows:review`: Detects repo via `go.mod`, skips cosmos agents for non-cosmos repos
+- `workflows:plan`: Provides repo-appropriate planning templates (Cosmos SDK vs generic Go)
+
 ## [2.2.1] - 2025-01-22
 
 ### Changed

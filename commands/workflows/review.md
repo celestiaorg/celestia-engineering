@@ -15,6 +15,38 @@ Perform intelligent code reviews for Celestia/Cosmos SDK changes using specializ
 
 ## Workflow
 
+### 0. Detect Repository Context
+
+Determine repository type by checking `go.mod` module path:
+
+```bash
+# Get module path from go.mod
+cat go.mod | grep "^module " | awk '{print $2}'
+```
+
+**Set context flag based on module path:**
+
+| Module Path Contains | Flag | Description |
+|---------------------|------|-------------|
+| `celestia-app` | `isCelestiaApp` | Cosmos SDK based app |
+| `rollkit` | `isCelestiaApp` | Cosmos SDK based (uses same patterns) |
+| `cosmos-sdk` | `isCelestiaApp` | Cosmos SDK itself |
+| `celestia-node` | `isCelestiaNode` | DA layer node implementation |
+| `rsmt2d` | `isRsmt2d` | Cryptographic library |
+| *(other)* | `isGenericGo` | Unknown Go repo (fallback) |
+
+<repo_context>
+
+**If isCelestiaNode OR isRsmt2d OR isGenericGo:**
+> ℹ️ **Non-Cosmos SDK repository detected.**
+> This plugin is optimized for Cosmos SDK codebases. Cosmos-specific agents (proto, IBC, keeper, ABCI, upgrade) will be skipped.
+> Running general-purpose agents: security-sentinel, performance-oracle, code-simplifier, data-integrity-guardian.
+
+**If isCelestiaApp:**
+> Full Cosmos SDK agent suite available.
+
+</repo_context>
+
 ### 1. Determine Review Target
 
 <review_target> #$ARGUMENTS </review_target>
@@ -65,13 +97,14 @@ golangci-lint run ./x/[module]/...
 
 > **Note:** Lint issues are P1 blockers. Fix before proceeding with semantic review.
 
-### 3. Core Agents (Always Run)
+### 3. Core Agents
 
 <parallel_tasks>
 
-These agents run on EVERY review:
-
+**If isCelestiaApp:**
 1. **Task cosmos-sdk-reviewer** - Proto definitions, keeper patterns, typed events, tests
+
+**Always (all repos):**
 2. **Task security-sentinel** - Input validation, authorization, general security
 3. **Task code-simplifier** - Unnecessary complexity, over-engineering, redundant patterns
 
@@ -82,6 +115,8 @@ These agents run on EVERY review:
 <conditional_agents>
 
 Run specialized agents based on detected patterns:
+
+#### Cosmos SDK Repos Only (isCelestiaApp)
 
 **If hasProto:**
 - Task cosmos-proto-expert - gRPC/protobuf design, backwards compatibility
@@ -98,7 +133,6 @@ Run specialized agents based on detected patterns:
 
 **If hasUpgrade:**
 - Task cosmos-upgrade-validator - Upgrade handlers, state migrations, version compatibility
-- Task data-integrity-guardian - Migration safety, rollback support
 
 **If hasKeeper:**
 - Task cosmos-gas-optimizer - Storage patterns, gas efficiency, iteration optimization
@@ -106,13 +140,18 @@ Run specialized agents based on detected patterns:
 **If hasGenesis:**
 - Task data-integrity-guardian - Genesis export/import, state consistency
 
-**If hasHyperlane:**
-- Task hyperlane-expert - Mailbox integration, ISM configuration, cross-chain messaging
-
 **If hasSecuritySensitive:**
 - Task cosmos-security-auditor - Authorization, permissions, security-critical code
 
-**If complex iterations detected (Iterator, large loops):**
+#### All Repos (always check these conditions)
+
+**If hasHyperlane:**
+- Task hyperlane-expert - Mailbox integration, ISM configuration, cross-chain messaging
+
+**If hasUpgrade OR hasStateMutation:**
+- Task data-integrity-guardian - Migration safety, state consistency
+
+**If complex iterations detected (Iterator, large loops, performance-critical paths):**
 - Task performance-oracle - Algorithmic complexity, scaling concerns
 
 </conditional_agents>
@@ -137,11 +176,15 @@ After all agents complete:
 **Review Target:** PR #XXX - [Title]
 **Branch:** [branch-name]
 
+### Repository Context:
+[isCelestiaApp | isCelestiaNode | isRsmt2d | isGenericGo]
+
 ### Agents Triggered:
 | Agent | Reason |
 |-------|--------|
-| cosmos-sdk-reviewer | Always (core) |
+| cosmos-sdk-reviewer | Cosmos SDK repo (core) |
 | security-sentinel | Always (core) |
+| code-simplifier | Always (core) |
 | cosmos-proto-expert | `proto/tx.proto` changed |
 | cosmos-ibc-expert | `OnRecvPacket` detected in `x/mymodule/ibc.go` |
 
